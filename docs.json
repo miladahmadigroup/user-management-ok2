@@ -1,0 +1,148 @@
+{
+  "plugin": {
+    "name": "user-management",
+    "display_name": "مدیریت کاربران",
+    "version": "2.0.0",
+    "description": "سیستم کامل مدیریت کاربران با قابلیت ثبت‌نام و ورود",
+    "author": "مدیر سیستم"
+  },
+  "api_endpoints": [
+    {
+      "name": "register",
+      "method": "POST",
+      "description": "ثبت‌نام کاربر جدید",
+      "parameters": {
+        "required": [
+          {"name": "name", "type": "string", "description": "نام کامل"},
+          {"name": "email", "type": "string", "description": "آدرس ایمیل"},
+          {"name": "password", "type": "string", "description": "رمز عبور (حداقل 6 کاراکتر)"}
+        ],
+        "optional": [
+          {"name": "mobile", "type": "string", "description": "شماره موبایل (11 رقم)"},
+          {"name": "client_app_id", "type": "integer", "description": "شناسه اپ کلاینت"}
+        ]
+      },
+      "response_success": {
+        "success": true,
+        "message": "ثبت‌نام با موفقیت انجام شد",
+        "data": {
+          "user_id": 123,
+          "name": "نام کاربر",
+          "email": "user@example.com"
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'register', {name: 'علی احمدی', email: 'ali@example.com', password: '123456', mobile: '09123456789'})"
+    },
+    {
+      "name": "login",
+      "method": "POST",
+      "description": "ورود کاربر به سیستم",
+      "parameters": {
+        "required": [
+          {"name": "email", "type": "string", "description": "ایمیل یا شماره موبایل"},
+          {"name": "password", "type": "string", "description": "رمز عبور"}
+        ]
+      },
+      "response_success": {
+        "success": true,
+        "message": "ورود موفق",
+        "data": {
+          "user": {
+            "id": 123,
+            "name": "علی احمدی",
+            "email": "ali@example.com",
+            "mobile": "09123456789",
+            "role": "user"
+          },
+          "token": "jwt_token_here"
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'login', {email: 'ali@example.com', password: '123456'})"
+    },
+    {
+      "name": "profile",
+      "method": "GET",
+      "description": "دریافت اطلاعات پروفایل کاربر",
+      "headers": {
+        "Authorization": "Bearer jwt_token"
+      },
+      "response_success": {
+        "success": true,
+        "data": {
+          "id": 123,
+          "name": "علی احمدی",
+          "email": "ali@example.com",
+          "mobile": "09123456789",
+          "role": "user",
+          "created_at": "2024-01-01 12:00:00"
+        }
+      },
+      "example_request": "callCentralAPI('user-management', 'profile', {}, {headers: {'Authorization': 'Bearer ' + token}})"
+    }
+  ],
+  "views": [
+    {
+      "name": "register",
+      "description": "فرم ثبت‌نام کاربر",
+      "parameters": {
+        "optional": [
+          {"name": "redirect_url", "type": "string", "description": "آدرس هدایت پس از ثبت‌نام"},
+          {"name": "show_mobile", "type": "boolean", "description": "نمایش فیلد موبایل"},
+          {"name": "client_app_id", "type": "integer", "description": "شناسه اپ کلاینت"}
+        ]
+      },
+      "features": [
+        "اعتبارسنجی فرانت‌اند",
+        "بررسی تطابق رمز عبور",
+        "نمایش پیام‌های خطا و موفقیت",
+        "هدایت خودکار پس از ثبت‌نام"
+      ],
+      "usage_example": "getViewFromCentral('user-management', 'register', {redirect_url: '/dashboard', show_mobile: true})"
+    },
+    {
+      "name": "login",
+      "description": "فرم ورود کاربر",
+      "parameters": {
+        "optional": [
+          {"name": "redirect_url", "type": "string", "description": "آدرس هدایت پس از ورود"},
+          {"name": "show_register_link", "type": "boolean", "description": "نمایش لینک ثبت‌نام"}
+        ]
+      },
+      "features": [
+        "ورود با ایمیل یا موبایل",
+        "ذخیره خودکار token",
+        "توابع کمکی JavaScript",
+        "callback های سفارشی"
+      ],
+      "usage_example": "getViewFromCentral('user-management', 'login', {redirect_url: '/dashboard', show_register_link: true})"
+    }
+  ],
+  "javascript_functions": [
+    {
+      "name": "isLoggedIn()",
+      "description": "بررسی وضعیت لاگین کاربر",
+      "returns": "boolean"
+    },
+    {
+      "name": "getCurrentUser()",
+      "description": "دریافت اطلاعات کاربر فعلی",
+      "returns": "object|null"
+    },
+    {
+      "name": "logout()",
+      "description": "خروج کاربر از سیستم"
+    }
+  ],
+  "hooks": [
+    {
+      "name": "user_registered",
+      "description": "هنگام ثبت‌نام کاربر جدید اجرا می‌شود",
+      "parameters": ["user_id", "name", "email", "mobile", "source", "client_app_id"]
+    },
+    {
+      "name": "user_login",
+      "description": "هنگام ورود کاربر اجرا می‌شود",
+      "parameters": ["user_id", "email", "login_method"]
+    }
+  ]
+}

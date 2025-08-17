@@ -1,0 +1,9 @@
+{
+  "name": "user-management",
+  "version": "1.0.0",
+  "description": "مدیریت کاربران",
+  "author": "مدیر سیستم",
+  "api_endpoints": ["register", "login"],
+  "views": ["login", "register"],
+  "admin_pages": ["users", "add-user", "edit-user"]
+}
